@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trợ thủ tiết kiệm</title>
+    <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">Trợ thủ tiết kiệm</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-msg">Xin chào! Kitty có thể giúp gì cho bạn hôm nay?</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="userInput" class="chat-input" placeholder="Nhập tin nhắn...">
+        <button id="sendBtn" class="send-btn">Gửi</button>
+    </div>
+</div>
+
+
+<script type="module">
+    import { GoogleGenAI } from 'https://esm.run/@google/genai';
+
+
+    const API_KEY = "AQ.Ab8RN6J6jylx5JI2eR3UJeJ7cZQO_fUfURdC-j0iMwzfSJGKwA"; 
+    const ai = new GoogleGenAI({ apiKey: API_KEY });
+
+    async function sendMessage() {
+        const inputEl = document.getElementById("userInput");
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        appendMessage(text, 'user-msg');
+        inputEl.value = "";
+
+        const loadingId = appendMessage("Kitty đang suy nghĩ...", 'loading-msg');
+
+        try {
+            const response = await ai.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents: text,
+            });
+
+            document.getElementById(loadingId).remove();
+            appendMessage(response.text, 'bot-msg');
+        } catch (error) {
+            console.error("Lỗi kết nối API:", error);
+            document.getElementById(loadingId).remove();
+            appendMessage("Có lỗi xảy ra khi kết nối. Hãy kiểm tra lại API Key trong code.", 'bot-msg');
+        }
+    }
+
+    function appendMessage(text, className) {
+        const chatBox = document.getElementById("chatBox");
+        const msgDiv = document.createElement("div");
+        const uniqueId = "msg-" + Date.now();
+        msgDiv.id = uniqueId;
+        msgDiv.className = `message ${className}`;
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return uniqueId;
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    document.getElementById("userInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") sendMessage();
+    });
+</script>
+
+</body>
+</html>
